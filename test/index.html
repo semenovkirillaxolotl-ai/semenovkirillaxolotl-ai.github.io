@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><meta charset="utf-8"><title>Проверка комнат</title>
+<body style="margin:0;background:#111;color:#fff;font:15px/1.5 monospace"><pre id="log" style="position:fixed;right:12px;top:12px;margin:0"></pre>
+<script>
+// Self-check. Open /test/ on the "portfolio" server (http://localhost:4488/test/) or on the site itself
+// Walks through every house on every screen size and fails if a stop, its marker, the dog or the page layout is hidden or broken.
+const SIZES=[[1280,720],[1920,1080],[1440,900],[1024,768],[900,800],[746,757],[820,1180],[844,390],[430,932],[412,732],[390,664],[375,812],[375,667],[360,640],[344,882],[320,568]];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),log=t=>document.querySelector('#log').textContent+=t+'\n';
+async function load(w,h){document.querySelector('iframe')?.remove();
+ const html=await (await fetch('/index.html')).text(),f=document.createElement('iframe');
+ f.style.cssText=`width:${w}px;height:${h}px;border:0;transform-origin:0 0;transform:scale(${Math.min(innerWidth/w,innerHeight/h,1)})`;
+ // reduced motion makes every flight instant, so the whole walk takes about two seconds
+ f.srcdoc=html.replace('<head>','<head><base href="/"><script>{const m=matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?{matches:true,addEventListener(){}}:m(q);window.errs=[];addEventListener("error",e=>errs.push(e.message));addEventListener("unhandledrejection",e=>errs.push(String(e.reason)))}<\/script>');
+ document.body.append(f);const t=performance.now(),W=f.contentWindow;while(!W.__street){if(performance.now()-t>15000)throw Error('the street did not start');await sleep(60)}
+ const R=W.__street.R,o=R.render;R.render=function(s,c){W.eye=c;return o.call(this,s,c)};await sleep(200);return W}
+const idle=async W=>{const t=performance.now();await sleep(30);while(W.__street.rooms.busy){if(performance.now()-t>8000)throw Error('stuck in '+JSON.stringify(W.__street.rooms.debug()));await sleep(15)}};
+// The dog must survive an empty frame, keep its paws above the ground and must not slide at a walk and at a trot (at a gallop it may)
+function gait(W){const d=W.__street.dog,bad=[],from=d.position.clone();let B;d.rotation.y=0;d.traverse(o=>{if(o.isSkinnedMesh)B=o.skeleton.bones});
+ const paws=()=>[6,9,12,15].map(i=>B[i].getWorldPosition(from.clone())),run=(v,n,f)=>{for(let k=0;k<n;k++){d.position.x+=v/60;d.step(1/60,true);f?.(paws())}};
+ d.step(0,true);run(0,60);const rest=paws();
+ for(const v of[1.2,4,14]){let slide=0,stood=0,low=9,was;run(v,60);run(v,180,p=>{p.forEach((q,i)=>{low=Math.min(low,q.y-from.y);if(was&&Math.max(q.y,was[i].y)<rest[i].y+.006){stood++;slide+=Math.abs(q.x-was[i].x)}});was=p});
+  const part=slide/stood*60/v;if(!(low>.02)||v<9&&!(part<.1&&stood>.35*720))bad.push(`dog at speed ${v}: lowest joint ${low.toFixed(3)}, stands ${Math.round(stood/7.2)}% of the time, slides ${Math.round(part*100)}%`)}
+ d.position.copy(from);run(0,60);return bad}
+// The stress trainer in the classroom: every word has exactly one right answer among its buttons, always the same one, and the board shows the same score
+async function quiz(W){const D=W.document,bad=[],right=new Map(),row=()=>[...D.querySelectorAll('#card .row button')].slice(0,-1),say=()=>D.querySelector('#card p').textContent;
+ W.street.enter(W.eval("WORKS.findIndex(w=>w.id==='ege')"));await idle(W);
+ for(let k=0;k<48;k++){const o=row(),names=o.map(b=>b.textContent),i=k%o.length;o[i].click();const ok=/^Верно/.test(say())?names[i]:say().match(/^Правильно: (.+)\.$/)?.[1],w=ok?.toLowerCase();
+  if(names.length<2||!names.includes(ok)||(right.get(w)??ok)!==ok)bad.push(`trainer: ${names} answered with ${ok}`);right.set(w,ok);row()[0].click()}
+ if(right.size!==16)bad.push(`trainer: ${right.size} words of 16`);W.street.leave();await idle(W);return bad}
+async function sweep(w,h){const W=await load(w,h),ro=W.__street.rooms,D=W.document,bad=[],V=()=>W.eye.position.clone();let checked=0;
+ const rects=()=>['#card','#go','#out'].map(s=>D.querySelector(s).getBoundingClientRect()),free=([x,y],r)=>x>0&&x<w&&y>0&&y<h&&!r.some(b=>x>b.left&&x<b.right&&y>b.top&&y<b.bottom);
+ const px=v=>{v.project(W.eye);return [(v.x+1)/2*w,(1-v.y)/2*h]},houses=W.eval('WORKS.filter(w=>!w.end).length');
+ // three points of the dog on the street: both ends of the paws and the head. On the smallest phones there is only room for the head
+ await W.__street.dog.ready;if(w===SIZES[0][0])bad.push(...gait(W),...await quiz(W));
+ for(const i of[0,2,5]){W.street.goTo(i);for(let k=0;k<500;k++)W.__street.step(1/60);W.eye.updateMatrixWorld();const d=W.__street.dog;let n=0;
+  for(const[a,y]of[[-1,.05],[1,.05],[1.3,1.9]])n+=free(px(d.localToWorld(V().set(a*.6,y,0))),rects());if(n<(w<h&&h<660?1:3))bad.push(`house ${i+1}: the dog is hidden, ${n} of 3 points in sight`)}
+ for(let i=0;i<houses;i++){W.street.goTo(i);for(let k=0;k<3;k++)W.__street.step(1/60);W.street.enter(i);await idle(W);
+  const n=+D.querySelector('#at').textContent.match(/из (\d+)/)[1];
+  for(let k=0;k<n;k++){if(k)ro.select(1);for(let q=0;q<90;q++)ro.step(1/30);W.eye.updateMatrixWorld();
+   const all=ro.scene.hits,hit=k===0&&all.length>n?all[all.length-n>>1]:all.slice(-n)[k],r=rects();let mark;ro.scene.traverse(o=>{if(o.renderOrder===9)mark=o});
+   const p=hit.geometry.parameters,c=hit.getWorldPosition(V());let see=0;checked++;
+   for(let a=0;a<9;a++)for(let b=0;b<9;b++)see+=free(px(V().set(c.x+(a/8-.5)*p.width,c.y+(b/8-.5)*p.height,c.z+p.depth/2)),r);
+   const m=free(px(mark.getWorldPosition(V())),r);if(!m||see<32)bad.push(`${D.querySelector('#card h2').textContent}: marker ${m?'ok':'hidden'}, visible ${Math.round(see/.81)}%`)}
+  W.street.leave();await idle(W)}
+ if(D.documentElement.scrollWidth>w)bad.push('the page is wider than the screen');return {checked,bad:[...bad,...W.errs]}}
+(async()=>{let fails=0;for(const [w,h] of SIZES){try{const r=await sweep(w,h);fails+=r.bad.length;log(`${r.bad.length?'FAIL':'ok  '} ${w}x${h}, ${r.checked} stops ${r.bad.join('; ')}`)}catch(e){fails++;log(`FAIL ${w}x${h} ${e.message}`)}}
+ document.title=fails?`FAIL: ${fails}`:'PASS';log(document.title)})();
+</script></body></html>

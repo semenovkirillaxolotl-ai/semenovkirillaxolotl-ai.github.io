@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Улица Кирилла</title>
+<meta name="description" content="3D-портфолио: зимняя улица, где каждый дом — отдельный проект. Игры, мультики и программы, в которые можно зайти.">
+<meta property="og:title" content="Улица Кирилла">
+<meta property="og:description" content="3D-портфолио: зимняя улица, где каждый дом — отдельный проект. Игры, мультики и программы, в которые можно зайти.">
+<meta property="og:image" content="https://semenovkirillaxolotl-ai.github.io/media/street.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234a3a96'/%3E%3Cpath d='M5 15 16 6l11 9z' fill='%23f6f3ff'/%3E%3Cpath d='M8 15h16v11H8z' fill='%23e0245e'/%3E%3Cpath d='M11 18h4v4h-4z' fill='%23ffd23f'/%3E%3Cpath d='M18 18h4v8h-4z' fill='%23241a4d'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Интерактивное 3D-портфолио: зимняя улица, где каждый дом — отдельный проект. Посетитель едет на машинке мимо витрин и заходит в дома через дверь. В домах сериалов у каждой серии своя дверь, за ней кинозал с полной серией и звуком. В остальных домах комнаты, где всё нажимается: гараж, класс с тренажёром ударений, пэды, парк с вентилятором, собака, портал, планетарий. Сайт EGEready для подготовки к ЕГЭ и ОГЭ. Две игры и программа для битов открываются прямо на странице. Portfolio, 3D street, episodes, cinema, games, Blender, Three.js.">
+<style>
+@font-face{font-family:"Golos Text";font-weight:400 900;font-display:swap;src:url(vendor/fonts/golos-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-weight:400 900;font-display:swap;src:url(vendor/fonts/golos-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(vendor/fonts/unbounded-cyr.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(vendor/fonts/unbounded-lat.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light;--ink:#241a4d;--snow:#f6f3ff;--berry:#e0245e;--dusk:#4a3a96}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(#43358f,#b0639f 55%,#ffb199 75%,#d9d3f5 76%);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c.point{cursor:pointer}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+button,.b{font:600 16px/1.2 "Golos Text",system-ui,sans-serif;min-height:46px;padding:12px 20px;border:0;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;background:#e4def9;color:var(--ink)}
+button:hover,.b:hover{background:#d3c9f5}
+.main{background:var(--berry);color:#fff}.main:hover{background:#bd174b}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+header{position:fixed;inset:0 0 auto;padding:22px clamp(16px,3vw,40px);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+header>*{pointer-events:auto}
+#hello{color:#fff;max-width:620px;transition:opacity .5s;pointer-events:none}
+#hello h1{font-size:clamp(30px,4.6vw,52px);font-weight:800}
+#hello p{margin:12px 0 0;font-size:17px;max-width:44ch}
+#hello.off{opacity:0}
+#all-b,#out{flex:none;margin-left:auto}[hidden]{display:none!important}
+#fade{position:fixed;inset:0;opacity:0;pointer-events:none;transition:opacity .32s}
+#card{position:fixed;left:clamp(12px,3vw,40px);bottom:clamp(12px,3vw,32px);width:min(430px,calc(100vw - 24px));background:var(--snow);border-radius:20px;padding:20px 22px}
+#card h2{font-size:clamp(20px,2.4vw,26px)}
+#card p{margin:8px 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#go{position:fixed;right:clamp(12px,3vw,40px);bottom:52px;display:flex;gap:10px;align-items:center}
+#go button{width:56px;height:56px;padding:0;border-radius:50%;background:var(--snow)}
+#go button:disabled{opacity:.45;cursor:default}
+#go svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#at{color:#fff;font-weight:600;background:#241a4dcc;padding:6px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+dialog{border:0;padding:0;background:var(--snow);color:var(--ink);border-radius:22px;width:min(1040px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:#241a4dcc}
+#work .in{display:grid;grid-template-columns:auto minmax(0,1fr)}
+#work .in.wide{grid-template-columns:1fr}
+#pic{background:#241a4d;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+#pic video{height:min(74dvh,680px);aspect-ratio:9/16;display:block}
+#pic img{width:100%;flex:none;max-height:56dvh;object-fit:contain;scroll-snap-align:start}
+#txt{align-self:center;padding:28px clamp(20px,3vw,36px)}
+#txt h2{font-size:clamp(24px,3vw,36px);margin-right:48px}
+#txt p{max-width:62ch}
+#txt .row{margin-top:22px}
+#play{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#000;overflow:hidden}
+#play iframe{width:100%;height:calc(100% - 58px);border:0;display:block}
+#bar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:var(--ink);color:#fff}
+#all .pad{padding:26px clamp(16px,3vw,34px) 34px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.top h2{font-size:clamp(24px,3vw,34px)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px 18px}
+#list button{display:block;padding:0;background:none;text-align:left;border-radius:14px}
+#list img{width:100%;height:150px;object-fit:cover;display:block;border-radius:14px;background:var(--dusk);box-shadow:0 0 0 1px #241a4d24}
+#list b{display:block;margin-top:9px;font:600 16px/1.2 Unbounded,sans-serif}
+#list span{font-weight:400;font-size:15px;display:block;margin-top:4px}
+@media(max-width:700px){
+ header{padding:14px 12px}#hello h1{font-size:26px}#hello p{font-size:15px;line-height:1.4;margin-top:8px}#all-b{padding:10px 14px;white-space:nowrap}
+ #card{bottom:84px;padding:16px 18px}#card button,#card .b{padding:12px 14px}#go{left:12px;right:12px;bottom:12px;justify-content:space-between}
+ #work .in{grid-template-columns:1fr}#pic video{height:50dvh;margin:auto}
+}
+@media(max-width:700px) and (max-height:740px){#hello h1{font-size:min(20px,5vw)}#hello p{font-size:14px;width:calc(100vw - 24px);max-width:none}}
+@media(prefers-reduced-motion:reduce){#fade,#hello{transition:none}}
+@media(max-height:520px){#hello p{display:none}#card{width:340px;padding:12px 16px}#card p{display:none}#card h2{margin-bottom:10px}#card button,#card .b{min-height:44px;padding:10px 12px}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<header>
+ <div id="hello"><h1>Улица, которую построил код</h1><p>Привет, я Кирилл. Делаю игры, мультики и программы вместе с Claude Code. Каждый дом здесь — мой проект. Листай улицу и заходи внутрь.</p></div>
+ <button id="all-b">Все работы</button><button id="out" hidden>Выйти</button>
+</header>
+<section id="card" aria-live="polite"><h2></h2><p></p><div class="row"></div></section>
+<nav id="go" aria-label="Движение по улице">
+ <button id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <span id="at"></span>
+ <button id="next" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<div id="fade"></div>
+<dialog id="work" aria-labelledby="w-h"><div class="in"><div id="pic"></div><div id="txt"><h2 id="w-h"></h2><p id="w-p"></p><p id="w-how"></p><div class="row"></div></div></div></dialog>
+<dialog id="play" aria-label="Игра"><div id="bar"><b></b><button data-close>Вернуться</button></div><iframe title="Игра" allow="autoplay; fullscreen"></iframe></dialog>
+<dialog id="all" aria-labelledby="a-h"><div class="pad"><div class="top"><h2 id="a-h">Все работы</h2><button data-close>Закрыть</button></div><div id="list"></div></div></dialog>
+
+<script>
+// One entry per house. v: portrait clip, i: pictures, play: page to open in a frame, url: live site to open in a new tab, from: the episode stays hidden until then.
+const WORKS=[
+ {id:'race',sign:'Золотой хребет',t:'Гонка «Золотой хребет»',c:0xe8472b,v:1,play:'play/race.html',s:'Гоночная игра в браузере: горы, дождь, ночь и соперники.',
+  d:'Трасса в осенних горах с погодой, прыжками, подвеской и соперниками. В ролике машины из полной версии, на этой странице они нарисованы кодом, чтобы игра открывалась быстро.',h:'Three.js, около 7800 деревьев, отражения и свои шейдеры травы и тумана. Есть и приложение для Mac. Модели Mercedes и Ferrari из ролика: vecarz, CC BY 4.0.'},
+ {id:'ege',sign:'EGEready',t:'EGEready',c:0x35a06c,i:['ege','ege2','ege3'],url:'https://semenovkirillaxolotl-ai.github.io/egeready/',s:'Сайт для подготовки к ЕГЭ и ОГЭ: теория, тренажёры и варианты с проверкой.',
+  d:'По шесть предметов ЕГЭ и ОГЭ, по сто готовых вариантов на каждый. Ответы проверяются сразу, и рядом появляется разбор. Можно собрать и свой вариант, только из нужных заданий.',h:'Обычный JavaScript без сервера и регистрации: прогресс хранится только в браузере ученика. Варианты по математике составляет программа на Python, она же считает ответы.'},
+ {id:'beats',sign:'Бит-студия',t:'Бит-студия',c:0x7b3fe4,i:['beats'],play:'play/beats.html',url:'https://semenovkirillaxolotl-ai.github.io/beat-studio/',s:'Собери свой бит за минуту и сохрани проект прямо в браузере.',
+  d:'Барабаны, бас и мелодия на сетке из 32 шагов. Внутри восемь готовых битов разных жанров, с которых удобно начать.',h:'Все звуки синтезирует Web Audio, без единого записанного сэмпла.'},
+ {id:'xmas',sign:'In this town',t:'In this town',c:0x1f9e8f,v:1,unit:'Серия',s:'Кубический мультик про городок и парня, который делает приложения с ИИ.',
+  eps:[{f:'blox1',t:'Все листают ленту',s:'Весь город ночами сидит в телефонах. Кроме одного. На английском.'},{f:'blox2',t:'Приложение с одной кнопкой',s:'Кнопка кричит huss, а Брэд её копирует. На английском.'},{f:'blox3',t:'Huss вне закона',s:'Мэр ввёл штраф: один huss, один доллар. На английском.'},{f:'blox4',t:'Санта уволил эльфов',s:'И нанял ИИ. Новогодняя серия на русском.'}],
+  d:'Городок, где каждый день происходит что-то странное, а главный герой чинит это с помощью ИИ.',h:'Персонажи, сцены и камера собраны в Blender скриптами на Python.'},
+ {id:'town',sign:'В этом городе',t:'«В этом городе»',c:0xf2a01e,v:1,unit:'Серия',s:'3D-сериал про город маленьких роботов, где сбываются ошибки программистов.',
+  eps:[{f:'town1',t:'Работы на пять минут',s:'Никогда не говори «тут работы на пять минут».'},{f:'town2',t:'Кнопка «Отменить»',s:'Герой находит её на башне и нажимает слишком много раз.'},{f:'town3',t:'В городе баг',s:'Он исчезает, только когда на него смотрят.'},{f:'town4',t:'Выкатили в пятницу',s:'Шесть вечера, пятница, и отката нет.'},{f:'town5',t:'Служба поддержки',s:'К стойке выстраивается очередь багов. На английском.'}],
+  d:'Каждая серия — одна знакомая всем программистам беда, показанная на целом городе.',h:'Blender, монтаж и субтитры в Remotion.'},
+ {id:'f1',sign:'Угадай пилота',t:'Угадай пилота Ф1',c:0x2767d8,v:1,unit:'Выпуск',s:'Викторина: подсказки и болид, по которым надо узнать гонщика.',
+  eps:[{f:'f1-1',t:'Четыре пилота',s:'Первый выпуск. Сколько угадаешь?'},{f:'f1-2',from:'2026-12-27T20:00+03:00',t:'Ещё четыре пилота',s:'От семикратного чемпиона до гонщика с одной победой.'},{f:'f1-3',from:'2026-12-28T20:00+03:00',t:'Команды по раскраске',s:'Угадай команду по раскраске и подсказкам. У последней машины шесть колёс.'},{f:'f1-4',from:'2026-12-29T20:00+03:00',t:'Сезон 2026',s:'Пилоты этого сезона: от чемпиона до новичка.'}],
+  d:'Серия коротких роликов для болельщиков. Подсказки идут от сложной к лёгкой.',h:'Болиды и трибуны сделаны в Blender, каждый выпуск собирается из списка вопросов.'},
+ {id:'gt3',sign:'Гараж GT3',t:'GT3 в осеннем парке',c:0xb5552a,v:1,s:'Спорткар проносится по аллее. 120 кадров в секунду.',
+  d:'Короткая сцена, где камера провожает машину, а на антикрыле сидит оранжевый робот.',h:'Blender и Claude Code, 120 кадров в секунду.'},
+ {id:'sunline',sign:'Sunline City',t:'Sunline City',c:0xff6f91,i:['sunline','sunline2','sunline3'],s:'Открытый город с видом сверху: трюки, доставка и погони.',
+  d:'Два героя, самокат и питбайк, вилли и прыжки с трамплинов, полиция, смена дня и ночи. Деньги зарабатываешь доставкой.',h:'Lua и движок LÖVE. Игра сама проверяет себя: едет, прыгает и делает снимки экрана.'},
+ {id:'dog',sign:'Шнауцер',t:'Мой цвергшнауцер в 3D',c:0x5d7f3a,i:['dog','dog2'],s:'Модель моей собаки: каждая прядь шерсти построена скриптом.',
+  d:'Я сделал её по фотографиям и поправлял, пока не стала похожа: шире морда, чёлка вперёд, живые глаза. По этой улице за машиной бежит её маленькая копия.',h:'Blender и один скрипт на Python, который строит собаку с нуля.'},
+ {id:'bug',sign:'Найди баг',t:'Найди баг',c:0x8a2be2,v:1,unit:'Выпуск',s:'Три приложения, в каждом ошибка. Успеешь заметить?',
+  eps:[{f:'bug1',t:'Будильник на 7:60',s:'Будильник, калькулятор и касса. Везде что-то не так.'},{f:'bug2',t:'Встреча 30 февраля',s:'Календарь, плеер и погода. А четвёртый баг спрятан в самом видео.'}],
+  d:'На каждый экран несколько секунд, потом ответ.',h:'Remotion: ролики целиком написаны кодом.'},
+ {id:'sleep',sign:'Мультики',t:'Мультики из кода',c:0xe07a2f,v:1,unit:'Мультик',s:'Короткие истории с рисованными героями: две настоящие и одна выдуманная.',
+  eps:[{f:'toon1',t:'PS5 Pro в 1995 году',s:'Офис Sony делает первую PlayStation, и тут приходит гость из будущего.'},{f:'toon2',t:'2 пиццы за 10 000 биткоинов',s:'Настоящая история из 2010 года: сегодня этот ужин стоил бы сотни миллионов долларов.'},{f:'toon3',t:'Я не спал 11 дней',s:'Рекорд школьника Рэнди Гарднера, 1964 год.'}],
+  d:'Истории примерно на минуту. Герои нарисованы кодом.',h:'Remotion. Пиксельные мультики сделаны в 120 кадров в секунду, музыка тоже из кода.'},
+ {id:'rift',sign:'Web Rift',t:'Web Rift',c:0x3b1d8f,i:['rift'],s:'Игра в Roblox про героя на паутине и разломы между мирами.',
+  d:'Полёты на паутине между домами, лазание по стенам и бой с боссом. Герой и мир придуманы с нуля. Игра опубликована в Roblox.',h:'Luau и сборщик на Python с автоматической проверкой боя и лазания.'},
+ {id:'orbit',sign:'Орбита',t:'Орбита',c:0x1579a8,i:['orbit'],play:'play/orbit.html',s:'Игра на одну кнопку: отпусти корабль вовремя и поймай планету.',
+  d:'Нажми пробел или коснись экрана, чтобы сорваться с орбиты. С каждой планетой крутишься быстрее, а орбиты меньше.',h:'Вся игра занимает 5 килобайт кода.'},
+ {id:'next',sign:'',t:'Это место свободно',c:0xffd23f,end:1,s:'Здесь появится следующий проект. Что бы ты построил?'}
+];
+for(const w of WORKS)w.eps=w.eps?.filter(e=>!e.from||Date.now()>=Date.parse(e.from));
+const LINKS=[['TikTok','https://www.tiktok.com/@kirill.vibecodes'],['YouTube','https://www.youtube.com/@SayItBuildIt'],['Telegram','https://t.me/vibecodnews'],['Instagram','https://www.instagram.com/kirill.vibecodes/']];
+const $=s=>document.querySelector(s),pic=w=>w.end?null:'media/'+(w.v?w.id:w.i[0])+'.jpg';
+const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b};
+const link=([t,h])=>{const a=document.createElement('a');a.className='b';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a};
+const site=(w,cls='b',t='Открыть сайт')=>w.url?[Object.assign(link([t,w.url]),{className:cls})]:[];
+let cur=-1;
+window.street={goTo(i){show(i)},nav(d){show(cur+d)}}; // replaced once the 3D scene runs; without WebGL the cards still work
+function setCard(t,s,buttons){$('#card h2').textContent=t;$('#card p').textContent=s;$('#card .row').replaceChildren(...buttons)}
+function setNav(i,n,unit=''){$('#at').textContent=(unit?unit+' ':'')+(i+1)+' из '+n;$('#prev').disabled=!i;$('#next').disabled=i===n-1}
+function show(i){
+ i=Math.max(0,Math.min(WORKS.length-1,i));if(i===cur)return;cur=i;const w=WORKS[i],go=street.enter;
+ setCard(w.t,w.s,w.end?LINKS.map(link):[go?btn('Войти',()=>go(i),'main'):btn('Подробнее',()=>open(w),'main'),...(w.play?[btn('Играть',()=>play(w))]:[]),...site(w,'b',w.play&&innerWidth<700?'Сайт':undefined)]); // on a phone three buttons must fit one row, or the card hides the dog
+ setNav(i,WORKS.length);$('#hello').classList.toggle('off',i>0);
+}
+const refresh=()=>{const i=cur;cur=-1;show(i)};
+function open(w){
+ $('#all').close();
+ $('#work .in').classList.toggle('wide',!w.v);
+ const v=w.v&&Object.assign(document.createElement('video'),{src:'media/'+w.id+'.mp4',poster:pic(w),muted:true,loop:true,playsInline:true,autoplay:true,controls:true});
+ const watch=e=>{Object.assign(v,{poster:'ep/'+e.f+'.jpg',src:'ep/'+e.f+'.mp4',muted:false,loop:false});v.play().catch(()=>{});$('#work').scrollTop=0}; // the plain way to the episodes, without the 3D doors
+ $('#pic').replaceChildren(...(v?[v]:w.i.map((n,k)=>Object.assign(new Image(),{src:'media/'+n+'.jpg',alt:w.t+', кадр '+(k+1)}))));
+ $('#w-h').textContent=w.t;$('#w-p').textContent=w.d;$('#w-how').textContent='Как сделано: '+w.h;
+ $('#txt .row').replaceChildren(...(w.eps||[]).map((e,i)=>btn(i+1+'. '+e.t,()=>watch(e))),...(w.play?[btn('Играть',()=>{$('#work').close();play(w)},'main')]:[]),...site(w,w.play?'b':'b main'),btn('Закрыть',()=>$('#work').close()));
+ $('#work').showModal();
+}
+function play(w){$('#bar b').textContent=w.t;const f=$('#play iframe');f.src=w.play;f.onload=()=>f.contentWindow?.focus();$('#play').showModal()}
+$('#play').addEventListener('close',()=>{if($('#play').open)return;$('#play iframe').onload=null;$('#play iframe').src='about:blank'});
+$('#work').addEventListener('close',()=>$('#pic').replaceChildren());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$('#list').append(...WORKS.filter(w=>!w.end).map(w=>{const b=btn('',()=>{street.goTo(WORKS.indexOf(w));open(w)}),i=new Image(),t=document.createElement('b'),s=document.createElement('span');
+ i.src=pic(w);i.alt='';i.loading='lazy';t.textContent=w.t;s.textContent=w.s;b.append(i,t,s);return b}));
+$('#all-b').onclick=()=>$('#all').showModal();
+$('#prev').onclick=()=>street.nav(-1);$('#next').onclick=()=>street.nav(1);$('#out').onclick=()=>street.leave();
+const fromHash=()=>WORKS.findIndex(w=>'#'+w.id===location.hash);
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0)street.goTo(i)});
+show(Math.max(0,fromHash()));
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="module" src="street.js"></script>
+</body>
+</html>

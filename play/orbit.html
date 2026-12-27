@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Орбита</title>
+<style>
+  body{margin:0;height:100dvh;display:grid;place-items:center;background:#05060f;touch-action:manipulation}
+  canvas{width:min(100vw,calc(100dvh * 4 / 7));aspect-ratio:4/7;cursor:pointer;background:#0b0e22}
+</style>
+<canvas width="800" height="1400" aria-label="Игра Орбита: пробел или касание отпускает корабль"></canvas>
+<script>
+const W = 400, H = 700, SPEED = 560;
+const ctx = document.querySelector('canvas').getContext('2d');
+ctx.scale(2, 2);
+
+const makePlanet = (y, n) => ({
+  x: 80 + Math.random() * 240, y,
+  r: Math.max(34, 62 - n),            // орбита (она же зона захвата) сужается со счётом
+  hue: Math.random() * 360,
+});
+
+function newGame() {
+  const planets = [{x: 200, y: 500, r: 62, hue: 200}];
+  for (let n = 1; n < 4; n++) planets.push(makePlanet(500 - n * 200, n));
+  return {planets, at: 0, score: 0, cam: 0, dead: false,
+          ship: {x: 262, y: 500, angle: 0, dir: 1, flying: false, vx: 0, vy: 0}};
+}
+
+function release(g) {
+  const s = g.ship;
+  if (s.flying) return;
+  s.flying = true;
+  s.vx = -Math.sin(s.angle) * s.dir * SPEED;
+  s.vy = Math.cos(s.angle) * s.dir * SPEED;
+}
+
+function step(g, dt) {
+  const s = g.ship, p = g.planets[g.at];
+  if (g.dead) return;
+  if (!s.flying) {
+    s.angle += s.dir * dt * (2.6 + Math.min(g.score, 30) * 0.07);
+    s.x = p.x + Math.cos(s.angle) * p.r;
+    s.y = p.y + Math.sin(s.angle) * p.r;
+    g.cam += (p.y - 500 - g.cam) * Math.min(1, dt * 6);
+    return;
+  }
+  s.x += s.vx * dt;
+  s.y += s.vy * dt;
+  for (let i = g.at + 1; i < g.planets.length; i++) {
+    const t = g.planets[i], dx = s.x - t.x, dy = s.y - t.y;
+    if (Math.hypot(dx, dy) > t.r) continue;
+    g.score += i - g.at;
+    g.at = i;
+    s.flying = false;
+    s.angle = Math.atan2(dy, dx);
+    s.dir = dx * s.vy - dy * s.vx >= 0 ? 1 : -1;  // крутимся туда, куда летели
+    while (g.planets.length < g.at + 4) {
+      const last = g.planets[g.planets.length - 1];
+      g.planets.push(makePlanet(last.y - 170 - Math.random() * 60, g.score + 3));
+    }
+    return;
+  }
+  if (s.x < -10 || s.x > W + 10 || s.y < g.cam - 10 || s.y > g.cam + H + 10) g.dead = true;
+}
+
+let best = 0;
+try { best = +localStorage.getItem('orbit-best') || 0; } catch {}   // в data:-превью хранилище запрещено
+let game = newGame(), prev = performance.now();
+
+function tap() {
+  if (game.dead) game = newGame(); else release(game);
+}
+addEventListener('pointerdown', tap);
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) tap(); }
+});
+
+function circle(x, y, r, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, 7);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); } else ctx.stroke();
+}
+
+function draw(g) {
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++)   // звёзды с параллаксом
+    circle((i * 137) % W, (((i * 251 - g.cam * 0.2) % H) + H) % H, 1, '#ffffff55');
+  ctx.save();
+  ctx.translate(0, -g.cam);
+  g.planets.forEach((p, i) => {
+    ctx.strokeStyle = i === g.at ? '#ffffff88' : '#ffffff33';
+    ctx.setLineDash([4, 6]);
+    circle(p.x, p.y, p.r);
+    ctx.setLineDash([]);
+    circle(p.x, p.y, p.r * 0.38, `hsl(${p.hue} 70% 60%)`);
+  });
+  circle(g.ship.x, g.ship.y, 7, '#fff');
+  ctx.restore();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 56px system-ui';
+  ctx.fillText(g.score, W / 2, 70);
+  ctx.font = '16px system-ui';
+  ctx.fillText('рекорд ' + best, W / 2, 96);
+  if (g.score === 0 && !g.ship.flying) ctx.fillText('Жми, чтобы сорваться с орбиты', W / 2, 650);
+  if (g.dead) {
+    ctx.font = 'bold 30px system-ui';
+    ctx.fillText('Улетел в космос', W / 2, 330);
+    ctx.font = '18px system-ui';
+    ctx.fillText('Жми, чтобы начать заново', W / 2, 366);
+  }
+}
+
+// Самопроверка (index.html?test): с первой орбиты всегда есть момент, чтобы долететь до следующей.
+if (location.search === '?test') {
+  let ok = 0;
+  for (let run = 0; run < 100; run++) {
+    const base = newGame();
+    for (let k = 0; k < 200; k++) {
+      const g = structuredClone(base);
+      g.ship.angle = k / 200 * 2 * Math.PI;
+      release(g);
+      while (g.ship.flying && !g.dead) step(g, 1 / 60);
+      if (!g.dead) { ok++; break; }
+    }
+  }
+  console.assert(ok === 100, 'недостижимые планеты', ok);
+  document.title = 'test ' + ok + '/100';
+}
+
+requestAnimationFrame(function frame(now) {
+  step(game, Math.min((now - prev) / 1000, 0.033));
+  prev = now;
+  if (game.score > best) {
+    best = game.score;
+    try { localStorage.setItem('orbit-best', best); } catch {}
+  }
+  draw(game);
+  requestAnimationFrame(frame);
+});
+</script>
+</html>
