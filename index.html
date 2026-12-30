@@ -94,10 +94,12 @@ dialog::backdrop{background:#241a4dcc}
 <dialog id="all" aria-labelledby="a-h"><div class="pad"><div class="top"><h2 id="a-h">Все работы</h2><button data-close>Закрыть</button></div><div id="list"></div></div></dialog>
 
 <script>
-// One entry per house. v: portrait clip, i: pictures, play: page to open in a frame, url: live site to open in a new tab, from: the episode stays hidden until then.
+// One entry per house. v: portrait clip, i: pictures, play: page to open in a frame, url: live site to open in a new tab (go: the text of its button), from: the episode stays hidden until then.
 const WORKS=[
  {id:'race',sign:'Золотой хребет',t:'Гонка «Золотой хребет»',c:0xe8472b,v:1,play:'play/race.html',s:'Гоночная игра в браузере: горы, дождь, ночь и соперники.',
   d:'Трасса в осенних горах с погодой, прыжками, подвеской и соперниками. В ролике машины из полной версии, на этой странице они нарисованы кодом, чтобы игра открывалась быстро.',h:'Three.js, около 7800 деревьев, отражения и свои шейдеры травы и тумана. Есть и приложение для Mac. Модели Mercedes и Ferrari из ролика: vecarz, CC BY 4.0.'},
+ {id:'burrito',sign:'Мега Буррито',t:'Мега Буррито',c:0xd98a2b,v:1,url:'https://www.roblox.com/games/120065497582307',go:'Играть в Roblox',s:'Игра в Roblox: убегай от буррито размером с дом.',
+  d:'Хватай странных зверей, неси их домой и прячься в яму, когда воет сирена. Десять зон, тридцать зверей и запертый ланчбокс, к которому нужно найти десять ключей. Игра бесплатная, но пока Roblox пускает в неё только с 16 лет.',h:'Luau и Claude Code прямо в Roblox Studio. Карта и все модели построены кодом, а кого раздавило, решает сервер.'},
  {id:'ege',sign:'EGEready',t:'EGEready',c:0x35a06c,i:['ege','ege2','ege3'],url:'https://semenovkirillaxolotl-ai.github.io/egeready/',s:'Сайт для подготовки к ЕГЭ и ОГЭ: теория, тренажёры и варианты с проверкой.',
   d:'По шесть предметов ЕГЭ и ОГЭ, по сто готовых вариантов на каждый. Ответы проверяются сразу, и рядом появляется разбор. Можно собрать и свой вариант, только из нужных заданий.',h:'Обычный JavaScript без сервера и регистрации: прогресс хранится только в браузере ученика. Варианты по математике составляет программа на Python, она же считает ответы.'},
  {id:'beats',sign:'Бит-студия',t:'Бит-студия',c:0x7b3fe4,i:['beats'],play:'play/beats.html',url:'https://semenovkirillaxolotl-ai.github.io/beat-studio/',s:'Собери свой бит за минуту и сохрани проект прямо в браузере.',
@@ -134,7 +136,7 @@ const LINKS=[['TikTok','https://www.tiktok.com/@kirill.vibecodes'],['YouTube','h
 const $=s=>document.querySelector(s),pic=w=>w.end?null:'media/'+(w.v?w.id:w.i[0])+'.jpg';
 const btn=(text,fn,cls='')=>{const b=document.createElement('button');b.textContent=text;b.className=cls;b.onclick=fn;return b};
 const link=([t,h])=>{const a=document.createElement('a');a.className='b';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a};
-const site=(w,cls='b',t='Открыть сайт')=>w.url?[Object.assign(link([t,w.url]),{className:cls})]:[];
+const site=(w,cls='b',t=w.go||'Открыть сайт')=>w.url?[Object.assign(link([t,w.url]),{className:cls})]:[];
 let cur=-1;
 window.street={goTo(i){show(i)},nav(d){show(cur+d)}}; // replaced once the 3D scene runs; without WebGL the cards still work
 function setCard(t,s,buttons){$('#card h2').textContent=t;$('#card p').textContent=s;$('#card .row').replaceChildren(...buttons)}

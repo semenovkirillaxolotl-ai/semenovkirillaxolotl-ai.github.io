@@ -32,7 +32,7 @@ async function sweep(w,h){const W=await load(w,h),ro=W.__street.rooms,D=W.docume
  const px=v=>{v.project(W.eye);return [(v.x+1)/2*w,(1-v.y)/2*h]},houses=W.eval('WORKS.filter(w=>!w.end).length');
  // three points of the dog on the street: both ends of the paws and the head. On the smallest phones there is only room for the head
  await W.__street.dog.ready;if(w===SIZES[0][0])bad.push(...gait(W),...await quiz(W));
- for(const i of[0,2,5]){W.street.goTo(i);for(let k=0;k<500;k++)W.__street.step(1/60);W.eye.updateMatrixWorld();const d=W.__street.dog;let n=0;
+ for(const i of[0,1,3,6]){W.street.goTo(i);for(let k=0;k<500;k++)W.__street.step(1/60);W.eye.updateMatrixWorld();const d=W.__street.dog;let n=0;
   for(const[a,y]of[[-1,.05],[1,.05],[1.3,1.9]])n+=free(px(d.localToWorld(V().set(a*.6,y,0))),rects());if(n<(w<h&&h<660?1:3))bad.push(`house ${i+1}: the dog is hidden, ${n} of 3 points in sight`)}
  for(let i=0;i<houses;i++){W.street.goTo(i);for(let k=0;k<3;k++)W.__street.step(1/60);W.street.enter(i);await idle(W);
   const n=+D.querySelector('#at').textContent.match(/из (\d+)/)[1];

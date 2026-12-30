@@ -1,6 +1,6 @@
 // Interiors. Every room is a list of stops (items): {t,s,b,x,act}, or row() instead of b for a stop with its own buttons. Series rooms get one door per episode, the rest are hand made.
 export function createRooms(K){
-const {THREE,M,glow,add,box,cyl,ball,fir,shine,canvasTex,SNOW,DARK,WOOD,STEEL,loader,cam,S,car,dog,cap,paint,calm,doors,streetPose,GAP}=K;
+const {THREE,M,glow,add,box,cyl,ball,fir,shine,burrito,canvasTex,SNOW,DARK,WOOD,STEEL,loader,cam,S,car,dog,cap,paint,calm,doors,streetPose,GAP}=K;
 const $=s=>document.querySelector(s),fade=$('#fade'),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),low=()=>innerWidth<700||innerWidth<innerHeight*1.15,rand=a=>a[Math.random()*a.length|0];
 const api={raw:0,inside:false,flying:false,busy:false,scene:null,dogIn:0};
@@ -88,6 +88,17 @@ async function watch(i){if(api.busy)return;api.busy=api.flying=true;audio(); // 
 
 // ---------- hand made rooms ----------
 const BUILD={
+ burrito(w){const cloth=canvasTex(256,256,g=>{g.fillStyle='#fff6ee';g.fillRect(0,0,256,256);g.fillStyle='rgba(224,50,60,.5)';g.fillRect(0,0,128,256);g.fillRect(0,0,256,128)});cloth.wrapS=cloth.wrapT=THREE.RepeatWrapping;cloth.repeat.set(6,10);
+  const s=shell(0x4fb7b0,{floor:new THREE.MeshStandardMaterial({map:cloth,roughness:.8}),dark:.85}),K0=1.4,R0=1.29*K0,Z0=-2.9,b=burrito(s,-.3,R0,Z0,K0),red=M(0xd8322f,{roughness:.4});let u=9;
+  box(s,4.5,2.6,.2,WOOD,-6.1,5.3,-4.9,.08);picture(s,'media/burrito2.jpg',4.1,2.2,-6.1,5.3,-4.78);cyl(s,.7,.8,2.4,red,-7.9,1.2,-3.6);cyl(s,.16,.62,.8,M(0xffffff),-7.9,2.8,-3.6);
+  box(s,3.1,5.3,.12,M(0x1b1f4b),6.1,2.65,-4.92,.05);add(s,new THREE.PlaneGeometry(2.5,4.7),new THREE.MeshBasicMaterial({color:0xffd694}),6.1,2.4,-4.8,false);for(const x of[4.4,7.8])box(s,.5,5.4,.7,M(0x7b3fe4),x,2.7,-4.6,.1);box(s,4.6,1.2,.7,M(0x1b1f4b),6.1,5.9,-4.6,.12);sign(s,'В игру',3.2,.8,6.1,5.9,-4.22,'#1b1f4b','#ffd93d');
+  for(let i=0;i<9;i++)ball(s,.1,glow(i%2?0xffd93d:0xff5f8f,1.6),4+i*.525,6.6,-4.3,8);const lamp=ball(s,.3,glow(0xff2a2a,1.2),-.3,7.2,-4.7,16),ring=shine(s,0xff3030,7,-.3,7.2,-4.4,0);
+  return finish(s,[{t:'Мега Буррито',s:'Размером с дом, злой и очень круглый. Шнауцер его перепрыгнет, а ты в игре лучше прячься в яму.',b:'Включить сирену',x:-.3,y:4.1,z:Z0,hy:R0,hh:3.6,w:5.6,act(){if(u<4.2||calm)return;u=0;for(let i=0;i<4;i++)tone(i%2?587:740,i%2?580:733,.2,.1,'square',audio().currentTime+i*.22);noise(2.6,.05,60)}},
+   {t:'Тридцать зверей',s:'Креветка с диско-хвостом, гусь-роутер и хомяк в пончике. Чем дальше бежишь, тем они реже.',b:'Посмотреть',x:-6.1,y:7,z:-4.4,hy:5.3,hh:3,w:4.4,act:()=>open(w)},
+   {t:'Ворота',s:'Игра бесплатная. Пока Roblox пускает только тех, кто подтвердил возраст 16+.',x:6.1,y:7,z:-4.4,hy:2.9,hh:5.6,w:3.6,row:()=>site(w,'b main'),act:()=>$('#card .row a').click()}],
+   dt=>{u+=dt;const go=Math.max(0,u-.9)*9.5,back=(u-3.6)/.5,on=u<.9; // siren, then it rolls under the camera, the dog jumps over, a new one drops in
+    ring.material.opacity=on?.5+.5*Math.sin(T*28):0;b.position.set(-.3+(on?Math.sin(T*70)*.05:0),back>0?R0+Math.abs(Math.cos(Math.min(1,back)*Math.PI*1.5))*(1-Math.min(1,back))*6:R0,back>0?Z0:Z0+go);b.userData.roll.rotation.x=back>0?0:go/R0;
+    const j=(u-1.32)/.5;if(j>-1&&j<1)dog.position.y=4.6*(1-j*j);else dog.position.y=0;if(u>2&&u<3)dog.wag=3;else dog.wag=1})},
  race(w){const s=shell(0x7f86b8,{floor:M(0x5c5c78,{roughness:.5}),dark:.8}),table=cyl(s,2.7,2.8,.3,M(0xe8e4f4),0,.15,-1.2,40);
   cyl(s,2.4,2.4,.32,M(0x2a2140),0,.16,-1.2,40);for(let i=0;i<4;i++)add(s,new THREE.TorusGeometry(.5,.22,10,22).rotateX(Math.PI/2),DARK,-7.4,.25+i*.45,-3.6);
   box(s,3.6,5,.3,M(0xe8472b),5.2,2.5,-4.9,.05);for(let i=0;i<6;i++)box(s,3.4,.7,.1,i%2?M(0xffffff):M(0xffd23f),5.2,.5+i*.8,-4.7,.04);sign(s,'На трассу',2.8,.7,5.2,5.6,-4.7,'#e0245e');

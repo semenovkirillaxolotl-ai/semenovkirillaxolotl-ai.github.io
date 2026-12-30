@@ -60,7 +60,15 @@ const spin=[],pulse=[];
 // graduation cap: a big one on the roof of EGEready and a small one for the dog inside
 function cap(p,x,y,z,k){const g=new THREE.Group(),Y=M(0xffd23f);g.position.set(x,y,z);g.scale.setScalar(k);p.add(g);cyl(g,.7,.78,.7,DARK,0,0,0,24);box(g,2.2,.14,2.2,DARK,0,.42,0,.04).rotation.y=Math.PI/4;
  ball(g,.12,Y,0,.52,0,10);const t=box(g,1.5,.05,.07,Y,.7,.52,.25,.02);t.rotation.y=-.35;cyl(g,.05,.12,.7,Y,1.4,.18,.5,8);return g}
+// the Mega Burrito from the Roblox game: on the roof of its house and, bigger, inside
+function burrito(p,x,y,z,k){const g=new THREE.Group(),b=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(k);p.add(g);g.add(b);g.userData.roll=b;
+ const side=(r,l,m,X)=>cyl(b,r,r,l,m,X,0,0,30).rotation.z=Math.PI/2;side(1.2,4.2,M(0xf0d8a2),.3);side(1.29,1.7,M(0xe3e6f2,{metalness:.55,roughness:.35,flatShading:true}),-1.35);
+ [[.2,.5,1.05],[1.5,-.7,.95],[1.9,.75,.9],[.9,1.15,.2],[1.6,-1.1,-.4],[.4,-.3,-1.15],[1.8,.3,-1.1]].forEach(([X,Y,Z])=>ball(b,.34,M(0xc27a3c),X,Y*.86,Z*.86,12));
+ for(let i=0;i<12;i++)ball(b,.36,M([0x63b83a,0xd8322f,0x7a3f22][i%3]),2.42,Math.sin(i*2.4)*.8*(i%4+1)/4,Math.cos(i*2.4)*.8*(i%4+1)/4,10);
+ [-.28,1.12].forEach((X,i)=>{ball(b,.44,M(0xffffff,{roughness:.3}),X,.42,.98,20);ball(b,.2,DARK,X+(i?-.08:.08),.4,1.32,14);box(b,.98,.2,.3,M(0x6b2f1b),X,.9,1.12,.08).rotation.z=i?.42:-.42});
+ box(b,1.75,.62,.3,M(0x5a1020),.42,-.42,1.06,.14);for(let i=0;i<5;i++)box(b,.24,.26,.16,M(i===1?0xf2b632:0xffffff),-.18+i*.3,-.24-(i%2)*.36,1.2,.04);return g}
 const PROPS={
+ burrito(g){spin.push([burrito(g,0,9.95,-1.2,1.15),0,'sway']);const r=M(0xd8322f,{roughness:.4});cyl(g,.42,.5,1.5,r,3.5,.8,2.2);cyl(g,.12,.4,.5,M(0xffffff),3.5,1.8,2.2);cyl(g,.52,.52,.2,r,3.5,.15,2.2)},
  ege(g){cap(g,0,9.4,-1,1.65).rotation.set(.5,0,-.12);[[2,.44,1.5,0x2767d8,.12],[1.8,.36,1.35,0xf2a01e,-.2],[1.6,.42,1.2,0xe0245e,.3]].reduce((y,[w,h,d,c,r])=>{const b=new THREE.Group();b.position.set(3.1,y,2.2);b.rotation.y=r;g.add(b);box(b,w,h,d,M(c),0,h/2,0,.05);box(b,w-.08,h*.68,d,M(0xfff6e3),.08,h/2,.04,.02);return y+h},.1);ball(g,.3,M(0xd8322f,{roughness:.4}),3.1,1.6,2.2);cyl(g,.03,.03,.22,WOOD,3.12,1.96,2.2,6)},
  race(g){for(let i=0;i<3;i++)add(g,new THREE.TorusGeometry(.5,.24,10,22).rotateX(Math.PI/2),DARK,3.1,.25+i*.45,2.2);
   const f=canvasTex(64,48,(c)=>{for(let i=0;i<48;i++){c.fillStyle=(i%8+(i/8|0))%2?'#fff':'#241a4d';c.fillRect(i%8*8,(i/8|0)*8,8,8)}});cyl(g,.06,.06,3,STEEL,2.6,9.6,-.8,8);add(g,new THREE.PlaneGeometry(2,1.4),new THREE.MeshStandardMaterial({map:f,side:2}),3.6,10.3,-.8)},
@@ -183,7 +191,7 @@ addEventListener('resize',size);size();
 const view=()=>innerWidth<700?innerHeight<innerWidth*1.9?[1.2,.85,16]:[1.4,2.7,7]:innerWidth<innerHeight*1.15?[2.9,1.4,9]:[3.7,2.6,9];
 function streetPose(){const low=innerWidth<700,[gaze,rise,back]=view(),far=Math.max(0,1-Math.max(0,x)/(GAP*.8)),in_=far*far*(3-2*far),side=low?0:-2.4;
  return {pos:new THREE.Vector3(x+side+mx*2.4+vx*.03,4.8-my*1.2+in_*1.2,DIST+in_*back),look:new THREE.Vector3(x+side+vx*.06,gaze+in_*rise,0)}}
-const rooms=createRooms({THREE,M,glow,add,box,cyl,ball,fir,shine,canvasTex,SNOW,DARK,WOOD,STEEL,loader,cam,S,car,dog,cap,paint,calm,doors,streetPose,GAP,compile:s=>R.compile(s,cam),
+const rooms=createRooms({THREE,M,glow,add,box,cyl,ball,fir,shine,burrito,canvasTex,SNOW,DARK,WOOD,STEEL,loader,cam,S,car,dog,cap,paint,calm,doors,streetPose,GAP,compile:s=>R.compile(s,cam),
  mouse:{get x(){return mx},get y(){return my}},pause(){vx=0;target=null;keys={};x=clampX(Math.round(x/GAP)*GAP);screens.forEach(s=>{s.video?.pause();s.near=false})},teleport(i){x=i*GAP;vx=0;target=null;dogX=x+CAR-3.4;show(i)}});
 const clock=new THREE.Clock();let T=0,slide=0;
 function step(dt){
